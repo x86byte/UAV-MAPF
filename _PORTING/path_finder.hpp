@@ -1,9 +1,5 @@
-#include <iostream>
-#include <vector>
-#include <map>
-
-using namespace std;
-
+#include "utils.hpp"
 
 class SpaceTimeAStar {
+  Network ntwrk;
 }
