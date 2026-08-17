@@ -2,4 +2,4 @@
 
 class SpaceTimeAStar {
   Network ntwrk;
-}
+};
