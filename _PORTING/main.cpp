@@ -3,6 +3,6 @@
 
 int main()
 {
-
+	SpaceTimeAStar pathFinder;
 	return 0;
 };
