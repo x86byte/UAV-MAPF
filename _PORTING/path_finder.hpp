@@ -17,8 +17,12 @@ public:
 		{
 			auto [cost, zn] = pq.top();
 			pq.pop();
+			if (heuristics.count(zn) && heuristics[zn] < cost)
+				continue;
 			for (const auto& neighbor : ntwrk.adjacency_list[zn])
 			{
+				if (ntwrk.zones[neighbor].is_blocked)
+					continue;
 				int new_cost = cost + ntwrk.zones[neighbor].cost;
 				if (heuristics.find(neighbor) == heuristics.end() || new_cost < heuristics[neighbor])
 				{
