@@ -3,10 +3,18 @@
 using VOID = void;
 
 
+class ReservationTable {
+
+};
+
 class SpaceTimeAStar {
 	Network ntwrk;
 	map<string, int> heuristics;
+	ReservationTable Reservation;
 public:
+	SpaceTimeAStar(Network network)
+		: ntwrk(network) {
+	}
 	VOID precalculate_heuristics()
 	{
 		string end_zn = ntwrk.end_zone_name;
@@ -31,5 +39,10 @@ public:
 				}
 			}
 		}
+	}
+
+	VOID route_all_Drones()
+	{
+		precalculate_heuristics();
 	}
 };
