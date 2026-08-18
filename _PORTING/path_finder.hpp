@@ -5,12 +5,27 @@ using VOID = void;
 
 class SpaceTimeAStar {
 	Network ntwrk;
-	pair<string, int> heuristics;
+	map<string, int> heuristics;
 public:
 	VOID precalculate_heuristics()
 	{
+		string end_zn = ntwrk.end_zone_name;
 		priority_queue<pair<int, string>, vector<pair<int, string>>, greater<pair<int, string>>> pq;
-		if (pq.empty())
-			return;
+		pq.push({ 0, end_zn });
+		heuristics[end_zn] = 0;
+		while (!pq.empty())
+		{
+			auto [cost, zn] = pq.top();
+			pq.pop();
+			for (const auto& neighbor : ntwrk.adjacency_list[zn])
+			{
+				int new_cost = cost + ntwrk.zones[neighbor].cost;
+				if (heuristics.find(neighbor) == heuristics.end() || new_cost < heuristics[neighbor])
+				{
+					heuristics[neighbor] = new_cost;
+					pq.push({ new_cost, neighbor });
+				}
+			}
+		}
 	}
 };
