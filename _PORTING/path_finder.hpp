@@ -4,7 +4,23 @@ using VOID = void;
 
 
 class ReservationTable {
-
+	map<pair<string, int>, int> zone_reservations;
+	map<tuple<string, string, int>, int> connection_reservations;
+public:
+	int get_zone_occupancy(string zone, int time) {
+		return zone_reservations[{zone, time}];
+	}
+	VOID reserve_zone(string zone, int time) {
+		zone_reservations[{zone, time}]++;
+	}
+	int get_connection_occupancy(string z1, string z2, int time) {
+		if (z1 > z2) swap(z1, z2);
+		return connection_reservations[{z1, z2, time}];
+	}
+	VOID reserve_connection(string z1, string z2, int time) {
+		if (z1 > z2) swap(z1, z2);
+		connection_reservations[{z1, z2, time}]++;
+	}
 };
 
 class SpaceTimeAStar {
