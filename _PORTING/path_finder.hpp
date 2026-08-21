@@ -152,8 +152,38 @@ public:
 		}
 	}
 
-	VOID route_all_Drones()
+	vector<vector<pair<string, int>>> try_routing(int num_drones) {
+		vector<vector<pair<string, int>>> paths;
+		for (int i = 0; i < num_drones; i++) {
+			vector<pair<string, int>> path = find_path();
+			if (path.empty()) return {};
+			book_path(path);
+			paths.push_back(path);
+		}
+		return paths;
+	}
+
+	vector<vector<pair<string, int>>> route_all_Drones(int num_drones)
 	{
 		precalculate_heuristics();
+		vector<vector<pair<string, int>>> best_paths;
+		int best_makespan = 999999;
+		
+		for (int i = 0; i < 25; i++) {
+			Reservation = ReservationTable();
+			auto paths = try_routing(num_drones);
+			
+			if (!paths.empty()) {
+				int makespan = 0;
+				for (auto& p : paths) {
+					if (p.back().second > makespan) makespan = p.back().second;
+				}
+				if (makespan < best_makespan) {
+					best_makespan = makespan;
+					best_paths = paths;
+				}
+			}
+		}
+		return best_paths;
 	}
 };
