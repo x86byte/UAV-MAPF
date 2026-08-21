@@ -57,6 +57,101 @@ public:
 		}
 	}
 
+	vector<pair<string, int>> find_path() {
+		string start = ntwrk.start_zone_name;
+		string goal = ntwrk.end_zone_name;
+		bool start_prio = ntwrk.zones[start].is_priority;
+
+		priority_queue<Node*, vector<Node*>, CompareNode> open_set;
+		set<pair<string, int>> closed_set;
+		open_set.push(new Node(start, 0, 0, heuristics[start], start_prio, nullptr));
+
+		int max_time_limit = 5000;
+		while (!open_set.empty()) {
+			Node* current = open_set.top();
+			open_set.pop();
+
+			if (current->time > max_time_limit) continue;
+
+			if (current->zone_name == goal) {
+				vector<pair<string, int>> path;
+				Node* curr = current;
+				while (curr != nullptr) {
+					path.push_back({curr->zone_name, curr->time});
+					curr = curr->parent;
+				}
+				reverse(path.begin(), path.end());
+				return path;
+			}
+
+			pair<string, int> state = {current->zone_name, current->time};
+			if (closed_set.count(state)) continue;
+			closed_set.insert(state);
+
+			int wait_time = current->time + 1;
+			Zone curr_zone_obj = ntwrk.zones[current->zone_name];
+			bool can_wait = true;
+			if (curr_zone_obj.max_drones < 999999) {
+				if (Reservation.get_zone_occupancy(current->zone_name, wait_time) >= curr_zone_obj.max_drones) {
+					can_wait = false;
+				}
+			}
+			if (can_wait) {
+				open_set.push(new Node(current->zone_name, wait_time, current->g_cost + 1, heuristics[current->zone_name], curr_zone_obj.is_priority, current));
+			}
+
+			for (string neighbor_name : ntwrk.adjacency_list[current->zone_name]) {
+				Zone neighbor_zone = ntwrk.zones[neighbor_name];
+				if (neighbor_zone.is_blocked) continue;
+
+				int cost = neighbor_zone.cost;
+				int arrival_time = current->time + cost;
+				string z1 = current->zone_name;
+				string z2 = neighbor_name;
+				if (z1 > z2) swap(z1, z2);
+				int edge_capacity = ntwrk.Connections[{z1, z2}].max_link_cap;
+
+				bool can_transit = true;
+				for (int t = current->time; t < arrival_time; t++) {
+					if (Reservation.get_connection_occupancy(current->zone_name, neighbor_name, t) >= edge_capacity) {
+						can_transit = false;
+						break;
+					}
+				}
+				if (!can_transit) continue;
+
+				if (neighbor_zone.max_drones < 999999) {
+					if (Reservation.get_zone_occupancy(neighbor_name, arrival_time) >= neighbor_zone.max_drones) {
+						continue;
+					}
+				}
+				open_set.push(new Node(neighbor_name, arrival_time, current->g_cost + cost, heuristics[neighbor_name], neighbor_zone.is_priority, current));
+			}
+		}
+		return {};
+	}
+
+	VOID book_path(const vector<pair<string, int>>& path) {
+		for (size_t i = 0; i < path.size(); i++) {
+			string zone = path[i].first;
+			int time = path[i].second;
+
+			if (zone != ntwrk.start_zone_name && zone != ntwrk.end_zone_name) {
+				Reservation.reserve_zone(zone, time);
+			}
+
+			if (i < path.size() - 1) {
+				string next_zone = path[i+1].first;
+				int next_time = path[i+1].second;
+				if (zone != next_zone) {
+					for (int t = time; t < next_time; t++) {
+						Reservation.reserve_connection(zone, next_zone, t);
+					}
+				}
+			}
+		}
+	}
+
 	VOID route_all_Drones()
 	{
 		precalculate_heuristics();
