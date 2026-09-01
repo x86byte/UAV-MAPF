@@ -1,4 +1,4 @@
-#include "path_finder.hpp"
+#include "../PathFinder.hpp"
 #include <print>
 
 int main()
