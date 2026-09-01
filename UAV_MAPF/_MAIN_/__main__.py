@@ -3,6 +3,7 @@ from ..PARSER.MParser import MapParser
 def main() -> None:
 	try:
 		Parser = MapParser("maptest.txt")
+		Ntwrk = Parser.Parse()
 	except Exception as e:
 			print(e)
 
