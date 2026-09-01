@@ -72,6 +72,55 @@ class MapParser:
                     metadata[k] = v
         return line.strip(), metadata
 
+    def _parse_zone(self, line: str) -> None:
+        prefix, rest = line.split(':', 1)
+        prefix = prefix.strip()
+        rest, metadata = self._extract_metadata(rest)
+        
+        parts = rest.split()
+        if len(parts) != 3:
+            raise ValueError("Zone definition requires name, x, y")
+        
+        name, x_str, y_str = parts
+        
+        if '-' in name or ' ' in name:
+            raise ValueError("Zone names cannot contain dashes or spaces")
+            
+        if name in self.network.zones:
+            raise ValueError(f"Duplicate zone name: {name}")
+
+        try:
+            x = int(x_str)
+            y = int(y_str)
+        except ValueError:
+            raise ValueError("Zone coordinates must be integers")
+
+        zone_type = metadata.get('zone', 'normal')
+        if zone_type not in ['normal', 'restricted', 'priority', 'blocked']:
+            raise ValueError(f"Invalid zone type: {zone_type}")
+
+        # Start and end hubs have no capacity limit (infinite)
+        if prefix in ['start_hub', 'end_hub']:
+            max_drones = 999999
+        else:
+            max_drones_str = metadata.get('max_drones', '1')
+            if not max_drones_str.isdigit() or int(max_drones_str) <= 0:
+                raise ValueError("max_drones must be a positive integer")
+            max_drones = int(max_drones_str)
+
+        zone = Zone(name=name, x=x, y=y, zone_type=zone_type, max_drones=max_drones)
+        self.network.add_zone(zone)
+
+        # Track the start and end hubs globally
+        if prefix == 'start_hub':
+            if self.network.start_zone_name:
+                raise ValueError("Multiple start_hubs defined")
+            self.network.start_zone_name = name
+        elif prefix == 'end_hub':
+            if self.network.end_zone_name:
+                raise ValueError("Multiple end_hubs defined")
+            self.network.end_zone_name = name
+
     def _parse_connection(self, line: str) -> None:
         _, rest = line.split(':', 1)
         rest, metadata = self._extract_metadata(rest)
