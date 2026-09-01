@@ -1,7 +1,7 @@
 import re
-from ..Core.Zone import Zone
-from ..Core.Connections import Connection
-from ..Core.Network import Network
+from ..Instrumentation.materialization.Zone import Zone
+from ..Instrumentation.materialization.Connections import Connection
+from ..Instrumentation.materialization.Network import Network
 
 
 class ParseError(Exception):
