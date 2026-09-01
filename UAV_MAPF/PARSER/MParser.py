@@ -52,6 +52,46 @@ class MapParser:
             self._parse_connection(line)
         else:
             raise ValueError(f"Unknown line format: {line}")
-    
-    def _parse_connection(self, line: str):
-        pass
+
+    def _extract_metadata(self, line: str) -> tuple[str, dict[str, str]]:
+        """
+            Extracts the metadata from brackets e.g., [zone=normal color=red].
+        """
+        match = re.search(r'\[(.*?)\]', line)
+        metadata = {}
+        if match:
+            meta_str = match.group(1)
+            # Remove the bracket part from the line
+            line = line[:match.start()] + line[match.end():]
+            
+            parts = meta_str.split()
+            for part in parts:
+                if '=' in part:
+                    k, v = part.split('=', 1)
+                    # Reminder : ill fix the k later, parsing issues...
+                    metadata[k] = v
+        return line.strip(), metadata
+
+    def _parse_connection(self, line: str) -> None:
+        _, rest = line.split(':', 1)
+        rest, metadata = self._extract_metadata(rest)
+        
+        if '-' not in rest:
+            raise ValueError("Connection must use name1-name2 syntax")
+            
+        parts = rest.split('-', 1)
+        zone1, zone2 = parts[0].strip(), parts[1].strip()
+        
+        if zone1 not in self.network.zones or zone2 not in self.network.zones:
+            raise ValueError(f"Connection references undefined zones: {zone1} or {zone2}")
+            
+        edge_key = tuple(sorted([zone1, zone2]))
+        if (edge_key[0], edge_key[1]) in self.network.connections:
+            raise ValueError("Duplicate connection defined")
+            
+        max_link_capacity_str = metadata.get('max_link_capacity', '1')
+        if not max_link_capacity_str.isdigit() or int(max_link_capacity_str) <= 0:
+            raise ValueError("max_link_capacity must be a positive integer")
+            
+        conn = Connection(zone1=zone1, zone2=zone2, max_link_capacity=int(max_link_capacity_str))
+        self.network.add_connection(conn)
