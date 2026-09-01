@@ -33,5 +33,25 @@ class MapParser:
 
         return self.network
 
-    def _parse_line(line : str):
+    def _parse_line(self, line: str) -> None:
+        # Strip comments
+        line = line.split('#')[0].strip()
+        if not line:
+            return
+
+        if line.startswith('nb_drones:'):
+            val = line.split(':', 1)[1].strip()
+            if not val.isdigit() or int(val) <= 0:
+                raise ValueError("nb_drones must be a positive integer")
+            self.network.total_drones = int(val)
+        
+        elif line.startswith('start_hub:') or line.startswith('end_hub:') or line.startswith('hub:'):
+            self._parse_zone(line)
+            
+        elif line.startswith('connection:'):
+            self._parse_connection(line)
+        else:
+            raise ValueError(f"Unknown line format: {line}")
+    
+    def _parse_connection(self, line: str):
         pass
