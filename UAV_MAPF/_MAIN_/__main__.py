@@ -5,7 +5,8 @@ def main() -> None:
 	try:
 		Parser = MapParser("mapexample.txt")
 		Ntwrk = Parser.Parse()
-		SpaceTimeAStar(Ntwrk)
+		AStare_OBJ = SpaceTimeAStar(Ntwrk)
+		AllPaths = AStare_OBJ.route_all_drones(Ntwrk.total_drones)
 	except Exception as e:
 			print(e)
 
