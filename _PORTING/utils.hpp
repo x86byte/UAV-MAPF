@@ -3,8 +3,12 @@
 #include <map>
 #include <algorithm>
 #include <queue>
+#include <set>
 
 using namespace std;
+
+
+typedef priority_queue<pair<int, string>, vector<pair<int, string>>, greater<pair<int, string>>> pq_greater;
 
 struct Zone
 {

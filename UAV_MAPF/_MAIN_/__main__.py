@@ -20,6 +20,9 @@ def main() -> None:
 		Ntwrk = Parser.Parse()
 		AStare_OBJ = SpaceTimeAStar(Ntwrk)
 		AllPaths = AStare_OBJ.route_all_drones(Ntwrk.total_drones)
+		for i in AllPaths:
+			for [f, s] in i:
+				print(f"Zone= {f} - Turn= {s}")
 	except Exception as e:
 			print(e)
 
