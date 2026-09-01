@@ -2,6 +2,8 @@ import sys
 import argparse
 from ..PARSER.MParser import MapParser
 from ..Instrumentation.PathFinder.SpaceTimeA_STAR import SpaceTimeAStar
+from ..Instrumentation.SIM.UAVSim import UavSimulation
+from ..Instrumentation.VIS.termBased import TerminalVis
 
 def MapPathGetter() -> str:
 	try:
@@ -20,9 +22,13 @@ def main() -> None:
 		Ntwrk = Parser.Parse()
 		AStare_OBJ = SpaceTimeAStar(Ntwrk)
 		AllPaths = AStare_OBJ.route_all_drones(Ntwrk.total_drones)
-		for i in AllPaths:
-			for [f, s] in i:
-				print(f"Zone= {f} - Turn= {s}")
+		UAVSim = UavSimulation(Ntwrk, AllPaths)
+		Turns = UAVSim.run()
+		TerminalVis.DisplayTurns(Turns)
+		print("Raw Output Format:")
+		for t in Turns:
+			if t:
+				print(t)
 	except Exception as e:
 			print(e)
 
