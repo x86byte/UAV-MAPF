@@ -4,6 +4,6 @@ paths := UAV_MAPF/__pycache__ UAV_MAPF/_MAIN_/__pycache__ UAV_MAPF/PARSER/__pyca
 pp_instead_of_cc_lol := python3
 
 run:
-	$(pp_instead_of_cc_lol) -m $(mdl)
+	$(pp_instead_of_cc_lol) -m $(mdl) MapEXAMPLES/mapexample.txt
 clean:
 	rm -rf $(paths)
