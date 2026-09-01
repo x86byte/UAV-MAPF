@@ -1,0 +1,10 @@
+from ..PARSER.MParser import MapParser
+
+def main() -> None:
+	try:
+		Parser = MapParser("maptest.txt")
+	except Exception as e:
+			print(e)
+
+if __name__ == "__main__":
+	main()
