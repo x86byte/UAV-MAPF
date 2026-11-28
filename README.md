@@ -10,6 +10,10 @@ The framework resolves multi-drone routing conflicts by satisfying both vertex a
 - Zone traversing delays and costs.
 - Turn-by-turn traffic coordination from designated start zones to destination zones.
 
+
+<img width="474" height="348" alt="image" src="https://github.com/user-attachments/assets/cf6acffc-f3ab-4395-8375-4c16b8de4272" />
+
+
 ## Algorithm
 
 The core pathfinding engine uses Prioritized Space-Time A* (Time-Extended A*) coupled with a Global Reservation Table and randomized restart optimization:
